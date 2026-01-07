@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checklist de Treino Anual</title>
+    <style>
+        :root {
+            --primary-color: #e63946;
+            --bg-color: #1d3557;
+            --card-bg: #f1faee;
+            --text-color: #1d3557;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 { color: #f1faee; margin-bottom: 10px; }
+        p { color: #a8dadc; margin-bottom: 30px; }
+
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .month-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .month-title {
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 5px;
+        }
+
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+
+        .day-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.8rem;
+        }
+
+        .day-item input {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-color);
+        }
+
+        .day-label { margin-bottom: 2px; font-weight: 500; }
+
+        .stats {
+            background: #457b9d;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            font-weight: bold;
+    
+        }
+        background: linear-gradient(var(--dark-overlay), var(--dark-overlay)), 
+                url('https://blog.casadofitness.com.br/academia-panobianco-em-taboao-da-serra-equipada-pela-casa-do-fitness/');
+    </style>
+</head>
+<body>
+
+    <h1>Tracker de Academia 2026</h1>
+    <div class="stats" id="counter">Treinos realizados: 0</div>
+    
+    <div class="container" id="calendar"></div>
+
+    <script>
+        const calendarContainer = document.getElementById('calendar');
+        const counterDisplay = document.getElementById('counter');
+        const months = [
+            "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+            "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
+        ];
+
+        // Função para salvar no LocalStorage
+        function saveProgress(id, checked) {
+            localStorage.setItem(id, checked);
+            updateCounter();
+        }
+
+        // Função para carregar progresso
+        function loadProgress(id) {
+            return localStorage.getItem(id) === 'true';
+        }
+
+        // Função para contar treinos
+        function updateCounter() {
+            const allCheckboxes = document.querySelectorAll('input[type="checkbox"]');
+            const checkedCount = Array.from(allCheckboxes).filter(i => i.checked).length;
+            counterDisplay.innerText = `Treinos realizados: ${checkedCount} / 365`;
+        }
+
+        function createCalendar() {
+            const year = 2026; // Definido para o ano atual
+
+            months.forEach((month, monthIndex) => {
+                const monthCard = document.createElement('div');
+                monthCard.className = 'month-card';
+                
+                const title = document.createElement('div');
+                title.className = 'month-title';
+                title.innerText = month;
+                monthCard.appendChild(title);
+
+                const daysGrid = document.createElement('div');
+                daysGrid.className = 'days-grid';
+
+                // Descobrir quantos dias tem o mês
+                const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dayId = `day-${monthIndex}-${day}`;
+                    const dayItem = document.createElement('div');
+                    dayItem.className = 'day-item';
+
+                    const label = document.createElement('span');
+                    label.className = 'day-label';
+                    label.innerText = day;
+
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.id = dayId;
+                    checkbox.checked = loadProgress(dayId);
+                    
+                    checkbox.addEventListener('change', (e) => {
+                        saveProgress(dayId, e.target.checked);
+                    });
+
+                    dayItem.appendChild(label);
+                    dayItem.appendChild(checkbox);
+                    daysGrid.appendChild(dayItem);
+                }
+
+                monthCard.appendChild(daysGrid);
+                calendarContainer.appendChild(monthCard);
+            });
+            updateCounter();
+        }
+
+        createCalendar();
+    </script>
+</body>
+</html>
